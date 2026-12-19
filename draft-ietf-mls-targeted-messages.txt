@@ -4,8 +4,8 @@
 
 Messaging Layer Security                                       R. Robert
 Internet-Draft                                          Phoenix R&D GmbH
-Intended status: Standards Track                         2 November 2026
-Expires: 6 May 2027
+Intended status: Standards Track                        19 December 2026
+Expires: 22 June 2027
 
 
             Messaging Layer Security (MLS) Targeted Messages
@@ -54,7 +54,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 6 May 2027.
+   This Internet-Draft will expire on 22 June 2027.
 
 Copyright Notice
 
@@ -424,8 +424,8 @@ Table of Contents
 
    *  Decrypt ciphertext as described in Section 6.2.
 
-   *  Verify that the padding field of the decrypted
-      TargetedMessageContent contains only zero bytes, as described in
+   *  Decode the plaintext as a TargetedMessageContent and verify that
+      its padding field contains only zero bytes, as described in
       Section 6.1.
 
    The signature MUST be verified before ciphertext is decrypted.  The
