@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-10T13:31:20.921796+00:00",
+  "timestamp": "2026-12-20T03:59:52.985129+00:00",
   "repo": "mlswg/mls-targeted-messages",
   "labels": [
     {
@@ -270,15 +270,15 @@
       "id": "I_kwDOPFs6J88AAAABb5Rs2w",
       "title": "Recipient Validation: no step for plaintext that doesn't decode",
       "url": "https://github.com/mlswg/mls-targeted-messages/issues/20",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "MarkAtwood",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "Recipient Validation decrypts `ciphertext` and then checks the padding, but no step covers a plaintext that decrypts yet doesn't decode as `TargetedMessageContent`, for example an `application_data` length prefix that runs past the end of the plaintext. Padding says the receiver finds the padding \"by first decoding the application data\", so decoding is implied, but the failure isn't stated, and \"rejected as malformed\" there covers only non-zero padding bytes.\n\nOpenMLS and an independent Python implementation (written to cross-check the vectors for #19) both reject such a plaintext, and both report it under the padding check; OpenMLS returns one error for both cases. That works, but by accident rather than by the text.\n\nOnly an authenticated sender can produce such a message, since the signature is verified before decryption, so this is about consistent receiver behavior, not security.\n\nSuggested fix: make the last step \"Decode the plaintext as `TargetedMessageContent` and verify that the `padding` field contains only zero bytes\", or add a decode step before the padding check.\n",
       "createdAt": "2026-11-02T16:51:10Z",
-      "updatedAt": "2026-11-02T20:42:55Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-19T11:06:23Z",
+      "closedAt": "2026-12-19T11:06:23Z",
       "comments": [
         {
           "author": "raphaelrobert",
@@ -794,7 +794,7 @@
       "labels": [],
       "body": "A receiver that always takes the first KDF.Nh bytes of the ciphertext as the sample passes vectors 1-3. It fails on a shorter ciphertext. No vector tests a rejection.\n\nThis PR adds `valid` and `failure` fields and four vectors. They cover a 17-byte ciphertext, one of exactly KDF.Nh bytes, a blank sender leaf and non-zero padding. OpenMLS and an independent Python implementation both pass all seven.\n\nFixes #19.\n",
       "createdAt": "2026-11-02T16:51:34Z",
-      "updatedAt": "2026-12-09T08:27:34Z",
+      "updatedAt": "2026-12-19T11:45:10Z",
       "baseRepository": "mlswg/mls-targeted-messages",
       "baseRefName": "main",
       "baseRefOid": "3990fa99986e53328a66a3dd9b8babfcc9f22be7",
@@ -806,7 +806,28 @@
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOPFs6J88AAAABftu3wQ",
+          "commit": {
+            "abbreviatedOid": "ba6d2c6"
+          },
+          "author": "raphaelrobert",
+          "authorAssociation": "MEMBER",
+          "state": "CHANGES_REQUESTED",
+          "body": "Thanks for the PR. I think it would be good to also have a test vector with an incorrect signature.",
+          "createdAt": "2026-12-19T11:43:11Z",
+          "updatedAt": "2026-12-19T11:45:10Z",
+          "comments": [
+            {
+              "originalPosition": 83,
+              "body": "I think this is redundant, because this is the same as \"take the whole ciphertext\".",
+              "createdAt": "2026-12-19T11:43:11Z",
+              "updatedAt": "2026-12-19T11:45:10Z"
+            }
+          ]
+        }
+      ]
     },
     {
       "number": 22,
@@ -841,24 +862,26 @@
       "id": "PR_kwDOPFs6J88AAAABOe9WBQ",
       "title": "Make decoding TargetedMessageContent a validation step",
       "url": "https://github.com/mlswg/mls-targeted-messages/pull/23",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "MarkAtwood",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "Fixes #20.\n\nRecipient Validation checked the padding of the decrypted content but had no step for a plaintext that decrypts yet doesn't decode as `TargetedMessageContent`. This folds decoding into the last step, so the existing \"If any of these steps fails, the `TargetedMessage` MUST be rejected\" covers it. No other text changes.",
       "createdAt": "2026-11-11T21:23:32Z",
-      "updatedAt": "2026-11-11T21:23:32Z",
+      "updatedAt": "2026-12-19T11:06:22Z",
       "baseRepository": "mlswg/mls-targeted-messages",
       "baseRefName": "main",
       "baseRefOid": "3990fa99986e53328a66a3dd9b8babfcc9f22be7",
       "headRepository": "MarkAtwood/mls-targeted-messages",
       "headRefName": "issue-20",
       "headRefOid": "7048683df5eb2ffa862352b01f5ebb215fae1e19",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-19T11:06:22Z",
+      "mergedAt": "2026-12-19T11:06:22Z",
+      "mergedBy": "raphaelrobert",
+      "mergeCommit": {
+        "oid": "0ff6251a2472ab998066549008aaaa1e609a2b88"
+      },
       "comments": [],
       "reviews": []
     },
@@ -874,7 +897,7 @@
       "labels": [],
       "body": "In a group with `safe_aad`, one receiver can parse `TargetedMessage.authenticated_data` as SafeAAD and another as opaque bytes.\n\nSection 5 of mls-extensions says the field \"always starts with the SafeAAD struct\". This draft doesn't say if TargetedMessage is covered.\n\nThis PR applies the framing, option 1 in #18, which Raphael preferred. Replay Protection then puts the nonce in a `SafeAADItem`.\n\nFixes #18.\n",
       "createdAt": "2026-11-11T21:23:34Z",
-      "updatedAt": "2026-12-09T08:27:38Z",
+      "updatedAt": "2026-12-19T11:26:43Z",
       "baseRepository": "mlswg/mls-targeted-messages",
       "baseRefName": "main",
       "baseRefOid": "3990fa99986e53328a66a3dd9b8babfcc9f22be7",
@@ -886,7 +909,34 @@
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOPFs6J88AAAABftpqIQ",
+          "commit": {
+            "abbreviatedOid": "fc303f2"
+          },
+          "author": "raphaelrobert",
+          "authorAssociation": "MEMBER",
+          "state": "CHANGES_REQUESTED",
+          "body": "Thanks for the PR, I think it needs some more work",
+          "createdAt": "2026-12-19T11:23:58Z",
+          "updatedAt": "2026-12-19T11:26:43Z",
+          "comments": [
+            {
+              "originalPosition": 5,
+              "body": "The issue I see here is that the epoch is not specified. The safe AAD component can come and go from one epoch to another, so we'd need to be more specific here.",
+              "createdAt": "2026-12-19T11:23:58Z",
+              "updatedAt": "2026-12-19T11:26:43Z"
+            },
+            {
+              "originalPosition": 8,
+              "body": "Should we also include a mention of that in the Recipient Validation section?",
+              "createdAt": "2026-12-19T11:25:56Z",
+              "updatedAt": "2026-12-19T11:26:43Z"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
